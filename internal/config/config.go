@@ -26,6 +26,7 @@ type Config struct {
 	OpenCodeGo                     OpenCodeGoConfig         `json:"opencode_go"`
 	OpenCodeZen                    OpenCodeZenConfig        `json:"opencode_zen"`
 	OpenRouter                     OpenRouterConfig         `json:"openrouter"`
+	DeepSeek                       DeepSeekConfig           `json:"deepseek"`
 	AnthropicFirst                 AnthropicFirstConfig     `json:"anthropic_first"`
 	Logging                        LoggingConfig            `json:"logging"`
 	Debug                          DebugConfig              `json:"debug"`
@@ -161,6 +162,32 @@ type OpenRouterConfig struct {
 // EffectiveAPIKeys returns the pool of API keys for OpenRouter.
 // APIKeys takes precedence; falls back to the single APIKey field.
 func (c *OpenRouterConfig) EffectiveAPIKeys() []string {
+	if len(c.APIKeys) > 0 {
+		return c.APIKeys
+	}
+	if c.APIKey != "" {
+		return []string{c.APIKey}
+	}
+	return nil
+}
+
+// DeepSeekConfig holds the upstream DeepSeek API settings. DeepSeek exposes both
+// an OpenAI-compatible chat completions endpoint and an Anthropic-compatible
+// messages endpoint (https://api.deepseek.com/anthropic); AnthropicBaseURL is
+// the preferred path since it accepts raw Anthropic-format requests.
+type DeepSeekConfig struct {
+	BaseURL            string   `json:"base_url"`
+	AnthropicBaseURL   string   `json:"anthropic_base_url"`
+	APIKey             string   `json:"api_key,omitempty"`
+	APIKeys            []string `json:"api_keys,omitempty"`
+	TimeoutMs          int      `json:"timeout_ms"`
+	StreamTimeoutMs    int      `json:"stream_timeout_ms"`
+	StreamingTimeoutMs int      `json:"streaming_timeout_ms,omitempty"`
+}
+
+// EffectiveAPIKeys returns the pool of API keys for DeepSeek.
+// APIKeys takes precedence; falls back to the single APIKey field.
+func (c *DeepSeekConfig) EffectiveAPIKeys() []string {
 	if len(c.APIKeys) > 0 {
 		return c.APIKeys
 	}

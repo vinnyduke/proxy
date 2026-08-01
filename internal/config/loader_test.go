@@ -711,6 +711,9 @@ func TestValidateModelOverrides_AllValidProviders(t *testing.T) {
 			"a": {Provider: "opencode-go", ModelID: "m1"},
 			"b": {Provider: "opencode-zen", ModelID: "m2"},
 			"c": {ModelID: "m3"},
+			"d": {Provider: "aws-bedrock", ModelID: "m4"},
+			"e": {Provider: "openrouter", ModelID: "deepseek/deepseek-v4-flash-0731"},
+			"f": {Provider: "deepseek", ModelID: "deepseek-v4-flash"},
 		},
 	}
 	if err := validate(cfg); err != nil {
