@@ -30,6 +30,9 @@ const (
 	defaultZenGeminiBaseURL    = "https://opencode.ai/zen/v1/models"
 
 	defaultOpenRouterBaseURL = "https://openrouter.ai/api/v1"
+
+	defaultDeepSeekBaseURL          = "https://api.deepseek.com/chat/completions"
+	defaultDeepSeekAnthropicBaseURL = "https://api.deepseek.com/anthropic/v1/messages"
 )
 
 // envVarPattern matches ${ENV_VAR} placeholders in config values.
@@ -203,6 +206,15 @@ func applyEnvOverrides(cfg *Config) {
 		cfg.OpenRouter.APIKey = ""
 	}
 
+	if v := envValue("ROUTATIC_PROXY_DEEPSEEK_API_KEY"); v != "" {
+		cfg.DeepSeek.APIKey = v
+		cfg.DeepSeek.APIKeys = nil
+	}
+	if v := envValue("ROUTATIC_PROXY_DEEPSEEK_API_KEYS"); v != "" {
+		cfg.DeepSeek.APIKeys = parseCommaSeparatedKeys(v)
+		cfg.DeepSeek.APIKey = ""
+	}
+
 	if v := envValue("ROUTATIC_PROXY_HOST"); v != "" {
 		cfg.Host = v
 	}
@@ -278,6 +290,22 @@ func applyDefaults(cfg *Config) {
 	}
 	if cfg.OpenRouter.BaseURL == "" {
 		cfg.OpenRouter.BaseURL = defaultOpenRouterBaseURL
+	}
+	if cfg.DeepSeek.BaseURL == "" {
+		cfg.DeepSeek.BaseURL = defaultDeepSeekBaseURL
+	}
+	if cfg.DeepSeek.AnthropicBaseURL == "" {
+		cfg.DeepSeek.AnthropicBaseURL = defaultDeepSeekAnthropicBaseURL
+	}
+	if cfg.DeepSeek.TimeoutMs == 0 {
+		cfg.DeepSeek.TimeoutMs = defaultTimeoutMs
+	}
+	if cfg.DeepSeek.StreamTimeoutMs == 0 {
+		if cfg.DeepSeek.StreamingTimeoutMs > 0 {
+			cfg.DeepSeek.StreamTimeoutMs = cfg.DeepSeek.StreamingTimeoutMs
+		} else {
+			cfg.DeepSeek.StreamTimeoutMs = cfg.DeepSeek.TimeoutMs
+		}
 	}
 	if cfg.OpenCodeZen.TimeoutMs == 0 {
 		cfg.OpenCodeZen.TimeoutMs = defaultTimeoutMs
@@ -356,6 +384,13 @@ func validate(cfg *Config) error {
 	}
 	if err := validateAPIKeys(cfg.OpenRouter.APIKeys); err != nil {
 		return fmt.Errorf("openrouter.api_keys: %w", err)
+	}
+
+	if err := validateSingleAPIKey(cfg.DeepSeek.APIKey); err != nil {
+		return fmt.Errorf("deepseek.api_key: %w", err)
+	}
+	if err := validateAPIKeys(cfg.DeepSeek.APIKeys); err != nil {
+		return fmt.Errorf("deepseek.api_keys: %w", err)
 	}
 
 	if err := validateModelOverrides(cfg.ModelOverrides); err != nil {
@@ -471,8 +506,9 @@ func validateOverrideMap(label string, overrides map[string]ModelConfig) error {
 		if mc.ModelID == "" {
 			return fmt.Errorf("%s[%q] is missing required field model_id", label, key)
 		}
-		if mc.Provider != "" && mc.Provider != "opencode-go" && mc.Provider != "opencode-zen" {
-			return fmt.Errorf("%s[%q] has invalid provider %q (must be \"opencode-go\" or \"opencode-zen\")", label, key, mc.Provider)
+		if mc.Provider != "" && mc.Provider != "opencode-go" && mc.Provider != "opencode-zen" &&
+			mc.Provider != "aws-bedrock" && mc.Provider != "openrouter" && mc.Provider != "deepseek" {
+			return fmt.Errorf("%s[%q] has invalid provider %q (must be one of \"opencode-go\", \"opencode-zen\", \"aws-bedrock\", \"openrouter\", \"deepseek\")", label, key, mc.Provider)
 		}
 	}
 	return nil

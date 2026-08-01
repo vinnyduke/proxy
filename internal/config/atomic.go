@@ -49,12 +49,16 @@ func (a *AtomicConfig) Reload() error {
 		if old.OpenCodeGo.TimeoutMs != cfg.OpenCodeGo.TimeoutMs ||
 			old.OpenCodeGo.StreamingTimeoutMs != cfg.OpenCodeGo.StreamingTimeoutMs ||
 			old.OpenCodeZen.TimeoutMs != cfg.OpenCodeZen.TimeoutMs ||
-			old.OpenCodeZen.StreamingTimeoutMs != cfg.OpenCodeZen.StreamingTimeoutMs {
+			old.OpenCodeZen.StreamingTimeoutMs != cfg.OpenCodeZen.StreamingTimeoutMs ||
+			old.DeepSeek.TimeoutMs != cfg.DeepSeek.TimeoutMs ||
+			old.DeepSeek.StreamingTimeoutMs != cfg.DeepSeek.StreamingTimeoutMs {
 			slog.Info("timeout config updated, takes effect immediately",
 				"go_timeout_ms", cfg.OpenCodeGo.TimeoutMs,
 				"go_streaming_timeout_ms", cfg.OpenCodeGo.StreamingTimeoutMs,
 				"zen_timeout_ms", cfg.OpenCodeZen.TimeoutMs,
-				"zen_streaming_timeout_ms", cfg.OpenCodeZen.StreamingTimeoutMs)
+				"zen_streaming_timeout_ms", cfg.OpenCodeZen.StreamingTimeoutMs,
+				"deepseek_timeout_ms", cfg.DeepSeek.TimeoutMs,
+				"deepseek_streaming_timeout_ms", cfg.DeepSeek.StreamingTimeoutMs)
 		}
 	}
 

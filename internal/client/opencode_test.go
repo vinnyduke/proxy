@@ -885,8 +885,9 @@ func TestOpenRouterEndpoint(t *testing.T) {
 	model := config.ModelConfig{Provider: ProviderOpenRouter, ModelID: "openrouter-model"}
 	endpoint := c.getEndpoint("openrouter-model", model)
 
-	if endpoint.BaseURL != cfg.OpenRouter.BaseURL {
-		t.Errorf("getEndpoint BaseURL = %q, want %q", endpoint.BaseURL, cfg.OpenRouter.BaseURL)
+	want := "https://openrouter.ai/api/v1/chat/completions"
+	if endpoint.BaseURL != want {
+		t.Errorf("getEndpoint BaseURL = %q, want %q", endpoint.BaseURL, want)
 	}
 	if endpoint.APIKey != cfg.OpenRouter.APIKey {
 		t.Errorf("getEndpoint APIKey = %q, want %q", endpoint.APIKey, cfg.OpenRouter.APIKey)
@@ -947,8 +948,8 @@ func TestOpenRouterChatCompletion_UsesBearerAuth(t *testing.T) {
 		t.Fatalf("ChatCompletionNonStreaming() error = %v", err)
 	}
 
-	if gotURL != "/" {
-		t.Errorf("request URL = %q, want %q", gotURL, "/")
+	if gotURL != "/chat/completions" {
+		t.Errorf("request URL = %q, want %q", gotURL, "/chat/completions")
 	}
 	if gotAuth != "Bearer openrouter-key" {
 		t.Errorf("Authorization header = %q, want %q", gotAuth, "Bearer openrouter-key")
@@ -983,8 +984,8 @@ func TestOpenRouterChatCompletion_UsesOpenRouterBaseURL(t *testing.T) {
 		t.Fatalf("ChatCompletionNonStreaming() error = %v", err)
 	}
 
-	if gotURL != "/" {
-		t.Errorf("request URL = %q, want %q", gotURL, "/")
+	if gotURL != "/chat/completions" {
+		t.Errorf("request URL = %q, want %q", gotURL, "/chat/completions")
 	}
 }
 

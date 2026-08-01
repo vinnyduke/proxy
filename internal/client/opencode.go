@@ -52,6 +52,7 @@ const (
 	ProviderOpenCodeZen = "opencode-zen"
 	ProviderAWSBedrock  = "aws-bedrock"
 	ProviderOpenRouter  = "openrouter"
+	ProviderDeepSeek    = "deepseek"
 )
 
 // APIError represents an HTTP API error returned by an upstream provider.
@@ -104,6 +105,10 @@ func (c *OpenCodeClient) getProviderAPIKeys(modelConfig config.ModelConfig) []st
 		if keys := cfg.OpenRouter.EffectiveAPIKeys(); len(keys) > 0 {
 			return keys
 		}
+	case IsDeepSeek(modelConfig):
+		if keys := cfg.DeepSeek.EffectiveAPIKeys(); len(keys) > 0 {
+			return keys
+		}
 	default:
 		if keys := cfg.OpenCodeGo.EffectiveAPIKeys(); len(keys) > 0 {
 			return keys
@@ -133,6 +138,8 @@ func ProviderKeyCount(atomicCfg *config.AtomicConfig, provider string) int {
 		keys = cfg.AWSBedrock.EffectiveAPIKeys()
 	case ProviderOpenRouter:
 		keys = cfg.OpenRouter.EffectiveAPIKeys()
+	case ProviderDeepSeek:
+		keys = cfg.DeepSeek.EffectiveAPIKeys()
 	default:
 		// Unknown provider - default to global keys
 		keys = cfg.EffectiveAPIKeys()
@@ -197,6 +204,11 @@ func (c *OpenCodeClient) StreamIdleTimeout(modelConfig config.ModelConfig) time.
 		if ms <= 0 {
 			ms = cfg.OpenRouter.TimeoutMs
 		}
+	case IsDeepSeek(modelConfig):
+		ms = cfg.DeepSeek.StreamTimeoutMs
+		if ms <= 0 {
+			ms = cfg.DeepSeek.TimeoutMs
+		}
 	default:
 		ms = cfg.OpenCodeGo.StreamTimeoutMs
 		if ms <= 0 {
@@ -223,6 +235,8 @@ func (c *OpenCodeClient) RequestTimeout(model config.ModelConfig) time.Duration 
 		timeoutMs = cfg.OpenCodeZen.TimeoutMs
 	case IsOpenRouter(model):
 		timeoutMs = cfg.OpenRouter.TimeoutMs
+	case IsDeepSeek(model):
+		timeoutMs = cfg.DeepSeek.TimeoutMs
 	default:
 		timeoutMs = cfg.OpenCodeGo.TimeoutMs
 	}
@@ -254,6 +268,11 @@ func (c *OpenCodeClient) StreamingTimeout(model config.ModelConfig) time.Duratio
 		timeoutMs = cfg.OpenRouter.StreamingTimeoutMs
 		if timeoutMs <= 0 {
 			timeoutMs = cfg.OpenRouter.TimeoutMs
+		}
+	case IsDeepSeek(model):
+		timeoutMs = cfg.DeepSeek.StreamingTimeoutMs
+		if timeoutMs <= 0 {
+			timeoutMs = cfg.DeepSeek.TimeoutMs
 		}
 	default:
 		timeoutMs = cfg.OpenCodeGo.StreamingTimeoutMs
@@ -322,6 +341,11 @@ func IsOpenRouter(model config.ModelConfig) bool {
 	return Provider(model) == ProviderOpenRouter
 }
 
+// IsDeepSeek returns true if the model uses the native DeepSeek provider.
+func IsDeepSeek(model config.ModelConfig) bool {
+	return Provider(model) == ProviderDeepSeek
+}
+
 // EndpointType determines which Zen endpoint format to use.
 type EndpointType int
 
@@ -384,7 +408,15 @@ func (c *OpenCodeClient) getEndpoint(modelID string, modelConfig config.ModelCon
 	}
 
 	if IsOpenRouter(modelConfig) {
-		return endpointConfig{BaseURL: cfg.OpenRouter.BaseURL, APIKey: apiKey}
+		base := cfg.OpenRouter.BaseURL
+		// The proxy convention is a full endpoint path (e.g. opencode-go stores
+		// ".../chat/completions"). OpenRouter's documented base is the bare
+		// "https://openrouter.ai/api/v1"; append the chat completions suffix when
+		// missing so requests don't land on OpenRouter's HTML page.
+		if !strings.HasSuffix(base, "/chat/completions") {
+			base = strings.TrimRight(base, "/") + "/chat/completions"
+		}
+		return endpointConfig{BaseURL: base, APIKey: apiKey}
 	}
 
 	// Default: OpenCode Go
@@ -519,9 +551,12 @@ func (c *OpenCodeClient) SendAnthropicRequest(
 	apiKey := c.nextAPIKey(c.getProviderAPIKeys(modelConfig))
 
 	var baseURL string
-	if IsZen(modelConfig) {
+	switch {
+	case IsZen(modelConfig):
 		baseURL = cfg.OpenCodeZen.AnthropicBaseURL
-	} else {
+	case IsDeepSeek(modelConfig):
+		baseURL = cfg.DeepSeek.AnthropicBaseURL
+	default:
 		baseURL = cfg.OpenCodeGo.AnthropicBaseURL
 	}
 
