@@ -228,6 +228,70 @@ func TestRoute_RespectRequestedModel_UnknownModel_UsesDefaults(t *testing.T) {
 	}
 }
 
+func TestRouteClassifier_UsesFastScenario(t *testing.T) {
+	cfg := &config.Config{
+		Models: map[string]config.ModelConfig{
+			"fast": {
+				Provider:  "opencode-go",
+				ModelID:   "deepseek-v4-flash",
+				MaxTokens: 4096,
+			},
+			"default": {
+				Provider:  "opencode-go",
+				ModelID:   "kimi-k2.6",
+				MaxTokens: 8192,
+			},
+		},
+		Fallbacks: map[string][]config.ModelConfig{
+			"fast":    {{Provider: "opencode-zen", ModelID: "deepseek-v4-flash-free"}},
+			"default": {{Provider: "opencode-go", ModelID: "qwen3.7-plus"}},
+		},
+	}
+
+	router := NewModelRouter(newTestAtomicConfig(cfg))
+
+	result, err := router.RouteClassifier()
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if result.Scenario != ScenarioFast {
+		t.Errorf("expected ScenarioFast, got %s", result.Scenario)
+	}
+	if result.Primary.ModelID != "deepseek-v4-flash" {
+		t.Errorf("expected fast model deepseek-v4-flash, got %s", result.Primary.ModelID)
+	}
+	if len(result.Fallbacks) != 1 || result.Fallbacks[0].ModelID != "deepseek-v4-flash-free" {
+		t.Errorf("expected fast fallback deepseek-v4-flash-free, got %v", result.Fallbacks)
+	}
+}
+
+func TestRouteClassifier_MissingFast_FallsBackToDefault(t *testing.T) {
+	cfg := &config.Config{
+		Models: map[string]config.ModelConfig{
+			"default": {
+				Provider: "opencode-go",
+				ModelID:  "kimi-k2.6",
+			},
+		},
+		Fallbacks: map[string][]config.ModelConfig{
+			"default": {{Provider: "opencode-go", ModelID: "qwen3.7-plus"}},
+		},
+	}
+
+	router := NewModelRouter(newTestAtomicConfig(cfg))
+
+	result, err := router.RouteClassifier()
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if result.Scenario != ScenarioFast {
+		t.Errorf("expected ScenarioFast, got %s", result.Scenario)
+	}
+	if result.Primary.ModelID != "kimi-k2.6" {
+		t.Errorf("expected default model kimi-k2.6, got %s", result.Primary.ModelID)
+	}
+}
+
 func TestRouteForStreaming_RespectRequestedModel_BypassesScenarioRouting(t *testing.T) {
 	cfg := &config.Config{
 		RespectRequestedModel: boolPtr(true),

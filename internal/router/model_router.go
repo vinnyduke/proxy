@@ -272,6 +272,32 @@ func (r *ModelRouter) Route(messages []MessageContent, tokenCount int, requested
 	}, nil
 }
 
+// RouteClassifier routes permission-classifier-style requests to the fast
+// scenario. Claude Code's auto-mode permission classifier sends tiny requests
+// (max_tokens<=64, no tools). Thinking-enabled scenarios burn the entire token
+// budget on reasoning and return empty content, which Claude Code reports as
+// "classifier temporarily unavailable". The fast scenario has no thinking
+// configured, so the model answers directly within the small budget.
+func (r *ModelRouter) RouteClassifier() (RouteResult, error) {
+	cfg := r.atomic.Get()
+	primary, ok := cfg.Models["fast"]
+	if !ok {
+		primary, ok = cfg.Models["default"]
+		if !ok {
+			return RouteResult{}, fmt.Errorf("no fast or default model configured")
+		}
+	}
+	fallbacks := cfg.Fallbacks["fast"]
+	if len(fallbacks) == 0 {
+		fallbacks = cfg.Fallbacks["default"]
+	}
+	return RouteResult{
+		Primary:   primary,
+		Fallbacks: fallbacks,
+		Scenario:  ScenarioFast,
+	}, nil
+}
+
 // IsStreamingScenarioRoutingEnabled returns whether streaming requests should use
 // scenario-based routing instead of always routing to the fast model.
 func (r *ModelRouter) IsStreamingScenarioRoutingEnabled() bool {

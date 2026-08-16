@@ -518,6 +518,18 @@ func (h *MessagesHandler) buildModelChain(
 	needsVision bool,
 	needsTools bool,
 ) ([]config.ModelConfig, router.RouteResult, error) {
+	// Permission-classifier requests (Claude Code auto mode) are tiny
+	// (max_tokens<=64, no tools). Route them to the fast scenario: thinking-enabled
+	// scenarios burn the 64-token budget on reasoning and return empty content,
+	// which Claude Code reports as "classifier temporarily unavailable".
+	if requestedMaxTokens <= 64 && !needsTools && !isStreaming {
+		classifierResult, err := h.modelRouter.RouteClassifier()
+		if err != nil {
+			return nil, classifierResult, err
+		}
+		return classifierResult.GetModelChain(), classifierResult, nil
+	}
+
 	var chain []config.ModelConfig
 	var result router.RouteResult
 
