@@ -58,7 +58,7 @@ func (p *DeepSeekProvider) ModelCapabilities(modelID string) (core.ProviderCapab
 }
 
 // WireFormat returns the wire format for the given model on DeepSeek.
-func (p *DeepSeekProvider) WireFormat(modelID string) core.WireFormat {
+func (p *DeepSeekProvider) WireFormat(model config.ModelConfig) core.WireFormat {
 	return core.WireFormatAnthropic
 }
 
