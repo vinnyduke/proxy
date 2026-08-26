@@ -9,7 +9,6 @@
     "enabled": false,
     "base_url": "https://api.anthropic.com"
   },
-
   "models": {
     "default": {
       "provider": "opencode-go",
@@ -17,7 +16,9 @@
       "temperature": 0.7,
       "max_tokens": 8192,
       "reasoning_effort": "max",
-      "thinking": { "type": "enabled" }
+      "thinking": {
+        "type": "enabled"
+      }
     },
     "background": {
       "provider": "opencode-go",
@@ -31,7 +32,9 @@
       "temperature": 0.7,
       "max_tokens": 8192,
       "reasoning_effort": "max",
-      "thinking": { "type": "enabled" }
+      "thinking": {
+        "type": "enabled"
+      }
     },
     "complex": {
       "provider": "opencode-go",
@@ -39,7 +42,9 @@
       "temperature": 0.7,
       "max_tokens": 8192,
       "reasoning_effort": "max",
-      "thinking": { "type": "enabled" }
+      "thinking": {
+        "type": "enabled"
+      }
     },
     "long_context": {
       "provider": "opencode-go",
@@ -48,7 +53,9 @@
       "max_tokens": 16384,
       "context_threshold": 80000,
       "reasoning_effort": "max",
-      "thinking": { "type": "enabled" }
+      "thinking": {
+        "type": "enabled"
+      }
     },
     "fast": {
       "provider": "opencode-go",
@@ -57,42 +64,148 @@
       "max_tokens": 4096
     }
   },
-
   "fallbacks": {
     "default": [
-      { "provider": "opencode-zen", "model_id": "deepseek-v4-flash-free" },
-      { "provider": "opencode-go", "model_id": "qwen3.7-plus" },
-      { "provider": "opencode-go", "model_id": "kimi-k2.7-code" },
-      { "provider": "opencode-go", "model_id": "deepseek-v4-pro" },
-      { "provider": "opencode-zen", "model_id": "nemotron-3-ultra-free" },
-      { "provider": "opencode-zen", "model_id": "mimo-v2.5-free" }
+      {
+        "provider": "opencode-zen",
+        "model_id": "deepseek-v4-flash-free"
+      },
+      {
+        "provider": "deepseek",
+        "model_id": "deepseek-v4-flash"
+      },
+      {
+        "provider": "openrouter",
+        "model_id": "deepseek/deepseek-v4-flash-latest"
+      },
+      {
+        "provider": "opencode-go",
+        "model_id": "qwen3.7-plus"
+      },
+      {
+        "provider": "opencode-go",
+        "model_id": "kimi-k2.7-code"
+      },
+      {
+        "provider": "opencode-go",
+        "model_id": "deepseek-v4-pro"
+      },
+      {
+        "provider": "opencode-zen",
+        "model_id": "nemotron-3-ultra-free"
+      },
+      {
+        "provider": "opencode-zen",
+        "model_id": "mimo-v2.5-free"
+      }
     ],
     "background": [
-      { "provider": "opencode-zen", "model_id": "deepseek-v4-flash-free" },
-      { "provider": "opencode-go", "model_id": "qwen3.7-plus" }
+      {
+        "provider": "opencode-zen",
+        "model_id": "deepseek-v4-flash-free"
+      },
+      {
+        "provider": "deepseek",
+        "model_id": "deepseek-v4-flash"
+      },
+      {
+        "provider": "openrouter",
+        "model_id": "deepseek/deepseek-v4-flash-latest"
+      },
+      {
+        "provider": "opencode-go",
+        "model_id": "qwen3.7-plus"
+      }
     ],
     "think": [
-      { "provider": "opencode-zen", "model_id": "deepseek-v4-flash-free" },
-      { "provider": "opencode-go", "model_id": "glm-5.2" },
-      { "provider": "opencode-go", "model_id": "deepseek-v4-pro" }
+      {
+        "provider": "opencode-zen",
+        "model_id": "deepseek-v4-flash-free"
+      },
+      {
+        "provider": "deepseek",
+        "model_id": "deepseek-v4-flash"
+      },
+      {
+        "provider": "openrouter",
+        "model_id": "deepseek/deepseek-v4-flash-latest"
+      },
+      {
+        "provider": "opencode-go",
+        "model_id": "glm-5.2"
+      },
+      {
+        "provider": "opencode-go",
+        "model_id": "deepseek-v4-pro"
+      }
     ],
     "complex": [
-      { "provider": "opencode-zen", "model_id": "deepseek-v4-flash-free" },
-      { "provider": "opencode-go", "model_id": "qwen3.7-max" },
-      { "provider": "opencode-go", "model_id": "glm-5.2" },
-      { "provider": "opencode-go", "model_id": "deepseek-v4-pro" }
+      {
+        "provider": "opencode-zen",
+        "model_id": "deepseek-v4-flash-free"
+      },
+      {
+        "provider": "deepseek",
+        "model_id": "deepseek-v4-flash"
+      },
+      {
+        "provider": "openrouter",
+        "model_id": "deepseek/deepseek-v4-flash-latest"
+      },
+      {
+        "provider": "opencode-go",
+        "model_id": "qwen3.7-max"
+      },
+      {
+        "provider": "opencode-go",
+        "model_id": "glm-5.2"
+      },
+      {
+        "provider": "opencode-go",
+        "model_id": "deepseek-v4-pro"
+      }
     ],
     "long_context": [
-      { "provider": "opencode-zen", "model_id": "deepseek-v4-flash-free" },
-      { "provider": "opencode-go", "model_id": "deepseek-v4-pro" },
-      { "provider": "opencode-go", "model_id": "minimax-m3" }
+      {
+        "provider": "opencode-zen",
+        "model_id": "deepseek-v4-flash-free"
+      },
+      {
+        "provider": "deepseek",
+        "model_id": "deepseek-v4-flash"
+      },
+      {
+        "provider": "openrouter",
+        "model_id": "deepseek/deepseek-v4-flash-latest"
+      },
+      {
+        "provider": "opencode-go",
+        "model_id": "deepseek-v4-pro"
+      },
+      {
+        "provider": "opencode-go",
+        "model_id": "minimax-m3"
+      }
     ],
     "fast": [
-      { "provider": "opencode-zen", "model_id": "deepseek-v4-flash-free" },
-      { "provider": "opencode-go", "model_id": "qwen3.7-plus" }
+      {
+        "provider": "opencode-zen",
+        "model_id": "deepseek-v4-flash-free"
+      },
+      {
+        "provider": "deepseek",
+        "model_id": "deepseek-v4-flash"
+      },
+      {
+        "provider": "openrouter",
+        "model_id": "deepseek/deepseek-v4-flash-latest"
+      },
+      {
+        "provider": "opencode-go",
+        "model_id": "qwen3.7-plus"
+      }
     ]
   },
-
   "model_overrides": {
     "claude-fable-5": {
       "provider": "opencode-go",
@@ -100,7 +213,9 @@
       "temperature": 0.7,
       "max_tokens": 8192,
       "reasoning_effort": "max",
-      "thinking": { "type": "enabled" }
+      "thinking": {
+        "type": "enabled"
+      }
     },
     "claude-opus-4-8": {
       "provider": "opencode-go",
@@ -108,7 +223,9 @@
       "temperature": 0.7,
       "max_tokens": 8192,
       "reasoning_effort": "max",
-      "thinking": { "type": "enabled" }
+      "thinking": {
+        "type": "enabled"
+      }
     },
     "claude-opus-4-7": {
       "provider": "opencode-go",
@@ -116,7 +233,9 @@
       "temperature": 0.7,
       "max_tokens": 8192,
       "reasoning_effort": "max",
-      "thinking": { "type": "enabled" }
+      "thinking": {
+        "type": "enabled"
+      }
     },
     "claude-sonnet-4-5": {
       "provider": "opencode-go",
@@ -124,7 +243,9 @@
       "temperature": 0.7,
       "max_tokens": 8192,
       "reasoning_effort": "max",
-      "thinking": { "type": "enabled" }
+      "thinking": {
+        "type": "enabled"
+      }
     },
     "claude-haiku-4-5": {
       "provider": "opencode-go",
@@ -136,16 +257,28 @@
       "provider": "openrouter",
       "model_id": "deepseek/deepseek-v4-flash-0731",
       "temperature": 0.7,
-      "max_tokens": 4096
+      "max_tokens": 8192,
+      "reasoning_effort": "max",
+      "thinking": {
+        "type": "enabled"
+      }
+    },
+    "deepseek-v4-flash": {
+      "provider": "deepseek",
+      "model_id": "deepseek-v4-flash",
+      "temperature": 0.7,
+      "max_tokens": 8192,
+      "reasoning_effort": "max",
+      "thinking": {
+        "type": "enabled"
+      }
     }
   },
-
   "opencode_go": {
     "base_url": "https://opencode.ai/zen/go/v1/chat/completions",
     "anthropic_base_url": "https://opencode.ai/zen/go/v1/messages",
     "timeout_ms": 300000
   },
-
   "opencode_zen": {
     "base_url": "https://opencode.ai/zen/v1/chat/completions",
     "anthropic_base_url": "https://opencode.ai/zen/v1/messages",
@@ -153,20 +286,17 @@
     "gemini_base_url": "https://opencode.ai/zen/v1/models",
     "timeout_ms": 300000
   },
-
   "deepseek": {
     "api_key": "${DEEPSEEK_API_KEY}",
     "base_url": "https://api.deepseek.com/chat/completions",
     "anthropic_base_url": "https://api.deepseek.com/anthropic/v1/messages",
     "timeout_ms": 300000
   },
-
   "openrouter": {
     "api_key": "${OPENROUTER_API_KEY}",
     "base_url": "https://openrouter.ai/api/v1",
     "timeout_ms": 300000
   },
-
   "logging": {
     "level": "info",
     "requests": true
